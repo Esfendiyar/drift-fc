@@ -1,0 +1,25 @@
+DRIFT FC SİTESİ - KURULUM (bir kez yapılır)
+
+1. https://github.com/Esfendiyar/drift-fc/upload sayfasını aç.
+   Bu klasörün İÇİNDEKİ her şeyi seç (Ctrl+A), sayfaya sürükleyip bırak.
+   (.github, ikonlar ve logolar klasörleri de dahil.) Hepsi yüklenince
+   alttaki yeşil "Commit changes" düğmesine bas.
+
+2. https://github.com/Esfendiyar/drift-fc/settings/pages sayfasını aç.
+   "Source" bölümünden "GitHub Actions"ı seç.
+
+3. https://github.com/Esfendiyar/drift-fc/actions sayfasını aç.
+   "Verileri guncelle ve yayinla" > "Run workflow" > yeşil "Run workflow".
+   (İlk denemedeki kırmızı çarpı normaldir, 2. adımdan önce çalışmıştır.)
+   Yeşil tik gelince site yayında:
+   https://esfendiyar.github.io/drift-fc/
+
+SONRASI
+- Lig fikstürü, sonuçlar, puan durumu ve oyuncu istatistikleri Nex League'den
+  kendiliğinden gelir. Yarım saatte bir, salı gecesi 10 dakikada bir bakılır.
+  GitHub yoğunken gecikebilir.
+- Fotoğraf, ilk 11, haftanın oyuncusu, sponsor, dostluk maçı gibi şeyler için
+  site adresinin sonuna #yonetim ekle, değiştir, "Güncel siteyi indir"e bas.
+  İnen index.html dosyasını 1. adımdaki sayfadan yükle, eskisinin yerine geçer.
+- Nex League sayfası değişir ve veri okunamazsa site eski veriyle çalışmaya
+  devam eder, GitHub sana hata e-postası gönderir.

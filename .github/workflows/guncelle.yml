@@ -1,0 +1,52 @@
+name: Verileri guncelle ve yayinla
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "7,37 * * * *"          # her gun yarim saatte bir
+    - cron: "*/10 19-21 * * 2"      # sali maclari: 22:00-00:50 arasi 10 dakikada bir
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Nex League verilerini cek
+        id: cek
+        run: python3 guncelle.py
+        continue-on-error: true
+      - name: Degisiklik varsa kaydet
+        id: kaydet
+        run: |
+          git add veri.js takvim.ics logolar
+          if git diff --cached --quiet; then
+            echo "degisti=hayir" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Veriler guncellendi"
+            git pull --rebase
+            git push
+            echo "degisti=evet" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Yayin dosyalarini hazirla
+        if: github.event_name != 'schedule' || steps.kaydet.outputs.degisti == 'evet'
+        run: mkdir _site && cp -r index.html veri.js takvim.ics manifest.webmanifest logolar ikonlar _site/
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'schedule' || steps.kaydet.outputs.degisti == 'evet'
+      - uses: actions/deploy-pages@v5
+        id: yayin
+        if: github.event_name != 'schedule' || steps.kaydet.outputs.degisti == 'evet'
+      - name: Veri cekilemediyse haber ver
+        if: steps.cek.outcome == 'failure'
+        run: echo "::error::Nex League verisi okunamadi, site eski veriyle calisiyor." && exit 1
