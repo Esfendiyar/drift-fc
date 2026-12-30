@@ -725,7 +725,8 @@ function renderFixtures() {
     }).join('') || empty('Şu an planlanmış maç yok.');
     box.insertAdjacentHTML('afterbegin', calendarBox());
   } else if (fixView === 'past') {
-    const l = scored(), t = totals(); badge.textContent = l.length + ' maç';
+    const l = scored().filter(m => NEX.matches.includes(m)), t = { o: l.length, g: 0, b: 0, m: 0, ag: 0, yg: 0 };
+    l.forEach(x => { const a = +x.gf, y = +x.ga; t.ag += a; t.yg += y; a > y ? t.g++ : a === y ? t.b++ : t.m++; }); badge.textContent = l.length + ' maç';
     box.innerHTML = (l.length ? `<div class="grid grid-cols-3 gap-2.5 sm:grid-cols-6">${tile(t.o, 'Maç')}${tile(t.g, 'Galibiyet', 'text-emerald-400')}${tile(t.b, 'Beraberlik', 'text-amber-400')}${tile(t.m, 'Mağlubiyet', 'text-rose-400')}${tile(t.ag, 'Atılan gol')}${tile(t.yg, 'Yenen gol')}</div>` : '') +
     (l.map(m => {
       const a = +m.gf, y = +m.ga;
@@ -736,7 +737,7 @@ function renderFixtures() {
         <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${c}">${m.forfeit ? 'Hükmen ' + txt.toLocaleLowerCase('tr') : txt}</span></div>
         ${teamsRow(m, score)}
         ${m.scorers ? `<div class="mt-3 border-t border-white/10 pt-3 text-xs text-slate-300">Gollerimiz: ${esc(m.scorers)}</div>` : ''}<button type="button" onclick="openStudio('result','${m.id}')" class="mt-3 w-full rounded-xl border border-white/15 py-2.5 text-xs font-extrabold text-white transition hover:bg-white/10">Görsel yap</button></div>`;
-    }).join('') || empty('Henüz oynanmış maç yok.'));
+    }).join('') || empty('Henüz oynanmış lig maçı yok.'));
   } else {
     const rows = NEX.table;
     box.innerHTML = rows.length ? `<div class="glass-card overflow-x-auto rounded-2xl"><table class="w-full text-xs tabular-nums sm:text-sm">
