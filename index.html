@@ -615,7 +615,7 @@ const sortedUpcoming = () => allUpcoming().filter(m => m.opp).sort((a, b) => (ts
 const nextMatch = () => { const l = sortedUpcoming().filter(m => !isPlayed(m)); return l[0] || null; };
 const scored = () => allPast().filter(m => num(m.gf) !== null && num(m.ga) !== null).sort((a, b) => (ts(b) || 0) - (ts(a) || 0));
 function totals() {
-  const p = scored(), t = { o: p.length, g: 0, b: 0, m: 0, ag: 0, yg: 0 };
+  const p = scored().filter(m => NEX.matches.includes(m)), t = { o: p.length, g: 0, b: 0, m: 0, ag: 0, yg: 0 };
   p.forEach(x => { const a = +x.gf, y = +x.ga; t.ag += a; t.yg += y; a > y ? t.g++ : a === y ? t.b++ : t.m++; });
   return t;
 }
@@ -1151,11 +1151,13 @@ Object.entries(JSON.parse($('kit-assets').textContent)).forEach(([k, b64]) => {
 function kitBack(kit, p, size) {
   if (!ASSET[kit.id + '-back']) return getKitSVG(kit, 'back', p, size);
   const w = kit.id === 'gk' ? 522 : 545, c = kit.id === 'away' ? '#14284f' : '#ffffff', name = upTR(p.name), cx = kit.id === 'gk' ? 261 : 273;
+  const fs = Math.min(34, 300 / Math.max(1, name.length) * 1.15), st = kit.id === 'away' ? '#ffffff' : '#05070c', id = 'ka' + kit.id;
   return `<svg viewBox="0 0 ${w} 640" ${size} role="img" aria-label="${esc(p.name)} ${esc(p.number)} numara" style="display:block">
+    <defs><path id="${id}" d="M ${cx - 150} 205 Q ${cx} 150 ${cx + 150} 205"/><filter id="${id}s" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".45"/></filter></defs>
     <image href="${ASSET[kit.id + '-back']}" width="${w}" height="640"/>
-    <g text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" fill="${c}" stroke="${kit.id === 'away' ? '#ffffff' : '#05070c'}" stroke-width="7" paint-order="stroke" stroke-linejoin="round">
-    <text x="${cx}" y="172" font-size="${Math.min(42, 330 / Math.max(1, name.length))}" letter-spacing="3">${esc(name)}</text>
-    <text x="${cx}" y="365" font-size="205">${esc(p.number)}</text></g></svg>`;
+    <g text-anchor="middle" font-family="Inter, 'Arial Narrow', sans-serif" font-weight="800" fill="${c}" stroke="${st}" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round" opacity=".96" filter="url(#${id}s)">
+    <text font-size="${fs}" letter-spacing="2.5"><textPath href="#${id}" startOffset="50%">${esc(name)}</textPath></text>
+    <text x="${cx}" y="350" font-size="160" font-weight="900" stroke-width="3.5">${esc(p.number)}</text></g></svg>`;
 }
 let kitId = 'home', kitView = 'front', kitPlayer = null;
     function getTurkishFlagSVG() {
