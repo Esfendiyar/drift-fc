@@ -190,6 +190,34 @@ def kadro(sayfa):
     return out
 
 
+def mac_detay(kimlik, evde):
+    """Mac sayfasindan takim istatistikleri ve oyuncu reytinglerini okur. [biz, rakip] sirasiyla."""
+    sayfa = indir(f"{SITE}/leagues/nex-super-lig/matches/{kimlik}").decode("utf-8")
+    sat = [[metin(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)] for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", sayfa, re.S)]
+    ist, tablolar, simdiki = {}, [], None
+    anahtar = {"Şut": "sut", "Pas": "pas", "Pas Başarı %": "pasb", "Müdahale": "mud", "Kırmızı Kart": "kart"}
+    for h in sat:
+        if len(h) == 3 and h[1] in anahtar:
+            a, b = sayi(h[0].replace("%", "")), sayi(h[2].replace("%", ""))
+            ist[anahtar[h[1]]] = [a, b] if evde else [b, a]
+        elif h and h[0].startswith("# Avatar"):
+            simdiki = []
+            tablolar.append(simdiki)
+        elif simdiki is not None and len(h) >= 8:
+            ad = h[1].split(" ")[0]
+            kurt = re.search(r"(\d+) kurtarış", h[1])
+            try:
+                simdiki.append(dict(ad=ad, mevki=h[2], gol=int(h[3]), asist=int(h[4]), pas=int(h[5]), mud=int(h[6]),
+                                    rating=float(h[7]), kurtaris=int(kurt[1]) if kurt else None))
+            except ValueError:
+                pass
+    if len(tablolar) != 2 or not ist:
+        raise ValueError("mac sayfasi okunamadi")
+    dizilis = re.findall(r"Saha Dizilişi.*?(\d(?:-\d)+)", metin(sayfa))
+    oy = tablolar if evde else tablolar[::-1]
+    return dict(ist=ist, biz=oy[0], rakip=oy[1], dizilis=[x for x in dizilis][:2] if evde else [x for x in dizilis][:2][::-1])
+
+
 def main():
     takim = SITE + "/teams/" + KOD
     tablo = puan_durumu(indir(LIG).decode("utf-8"))
@@ -200,6 +228,30 @@ def main():
     if not maclar:
         sys.exit("Fikstur okunamadi (sayfa degismis olabilir). Eski veri korunuyor.")
     kodlar = {t["team"]: t["kod"] for t in tablo}
+    yol0 = os.path.join(KLASOR, "veri.js")
+    try:
+        with open(yol0, encoding="utf-8") as f:
+            onceki = {m["id"]: m for m in json.loads(re.search(r"\{.*\}", f.read(), re.S)[0]).get("matches", [])}
+    except Exception:
+        onceki = {}
+    simdi = datetime.datetime.now(datetime.timezone.utc)
+    for m in maclar:
+        if not m["bitti"]:
+            continue
+        eskid = onceki.get(m["id"], {}).get("detay")
+        try:
+            taze = (simdi - datetime.datetime.fromisoformat(m["when"].replace("Z", "+00:00"))).total_seconds() < 3 * 3600
+        except Exception:
+            taze = False
+        if eskid and not taze:
+            m["detay"] = eskid
+            continue
+        try:
+            m["detay"] = mac_detay(m["id"], m["home"])
+        except Exception as e:
+            print("mac detayi okunamadi:", m["id"], e)
+            if eskid:
+                m["detay"] = eskid
     for m in maclar:
         m["kod"] = kodlar.get(m["opp"], "")
     yol = os.path.join(KLASOR, "veri.js")
